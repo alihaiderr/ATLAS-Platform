@@ -1,0 +1,97 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model Organisation {
+  id String @id @default(uuid())
+
+  name String
+
+  users User[]
+
+  facilities Facility[]
+
+  classes Class[]
+
+  createdAt DateTime @default(now())
+}
+
+model User {
+  id String @id @default(uuid())
+
+  name String
+
+  email String @unique
+
+  password String
+
+  role String @default("ADMIN")
+
+  organisationId String
+
+  organisation Organisation @relation(fields: [organisationId], references: [id])
+
+  bookings Booking[]
+
+  createdAt DateTime @default(now())
+}
+
+model Facility {
+  id String @id @default(uuid())
+
+  name String
+
+  capacity Int
+
+  organisationId String
+
+  organisation Organisation @relation(fields: [organisationId], references: [id])
+
+  classes Class[]
+
+  createdAt DateTime @default(now())
+}
+
+model Class {
+  id String @id @default(uuid())
+
+  name String
+
+  description String?
+
+  startTime DateTime
+
+  endTime DateTime
+
+  capacity Int
+
+  organisationId String
+
+  organisation Organisation @relation(fields: [organisationId], references: [id])
+
+  facilityId String
+
+  facility Facility @relation(fields: [facilityId], references: [id])
+
+  bookings Booking[]
+
+  createdAt DateTime @default(now())
+}
+
+model Booking {
+  id String @id @default(uuid())
+
+  userId String
+
+  user User @relation(fields: [userId], references: [id])
+
+  classId String
+
+  class Class @relation(fields: [classId], references: [id])
+
+  createdAt DateTime @default(now())
+}
